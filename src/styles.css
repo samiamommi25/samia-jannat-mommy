@@ -177,3 +177,61 @@
 @utility shadow-frame {
   box-shadow: var(--shadow-frame);
 }
+
+/* Menu: letters lift one after another on hover, focus or tap. */
+.nav-letter {
+  display: inline-block;
+  transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.nav-link:hover .nav-letter,
+.nav-link:focus-visible .nav-letter,
+.nav-link:active .nav-letter {
+  transform: translateY(-3px);
+}
+
+/* Menu: one underline that slides beneath the highlighted item. */
+.nav-underline {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 1px;
+  border-radius: 1px;
+  background-color: var(--color-primary);
+  pointer-events: none;
+  transition:
+    transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1),
+    width 0.5s cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity 0.3s ease;
+}
+
+/* Sections: heading and content fade up as the section scrolls into view. */
+.reveal-item {
+  transition:
+    opacity 0.8s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+[data-reveal="pending"] > .reveal-item {
+  opacity: 0;
+  transform: translateY(18px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-letter,
+  .nav-underline,
+  .reveal-item {
+    transition: none;
+  }
+
+  .nav-link:hover .nav-letter,
+  .nav-link:focus-visible .nav-letter,
+  .nav-link:active .nav-letter {
+    transform: none;
+  }
+
+  [data-reveal="pending"] > .reveal-item {
+    opacity: 1;
+    transform: none;
+  }
+}

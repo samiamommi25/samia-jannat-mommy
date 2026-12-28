@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Award, Check, ExternalLink, GraduationCap, Sparkles } from "lucide-react";
 
 import {
@@ -22,11 +22,49 @@ export function Section({
   title: string;
   children: ReactNode;
 }) {
+  const ref = useRef<HTMLElement>(null);
+  // Sections already on screen when the page opens stay as they are; the ones
+  // further down are hidden after load and revealed as they scroll into view.
+  const [reveal, setReveal] = useState<"pending" | "shown" | undefined>(undefined);
+
+  useEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (node.getBoundingClientRect().top < window.innerHeight * 0.9) return;
+    setReveal("pending");
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setReveal("shown");
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "0px 0px -12% 0px" },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <section id={id} className="mx-auto max-w-6xl border-t border-border px-4 py-20 sm:px-6 lg:py-24">
-      <p className="font-mono text-xs uppercase tracking-[0.18em] text-sage-soft">{eyebrow}</p>
-      <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">{title}</h2>
-      <div className="mt-10">{children}</div>
+    <section
+      ref={ref}
+      id={id}
+      data-reveal={reveal}
+      className="mx-auto max-w-6xl border-t border-border px-4 py-20 sm:px-6 lg:py-24"
+    >
+      <p className="reveal-item font-mono text-xs uppercase tracking-[0.18em] text-sage-soft">
+        {eyebrow}
+      </p>
+      <h2
+        className="reveal-item mt-3 text-3xl font-bold tracking-tight sm:text-4xl"
+        style={{ transitionDelay: "90ms" }}
+      >
+        {title}
+      </h2>
+      <div className="reveal-item mt-10" style={{ transitionDelay: "200ms" }}>
+        {children}
+      </div>
     </section>
   );
 }
