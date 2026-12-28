@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Award, Check, ExternalLink, GraduationCap, ImageIcon, Sparkles } from "lucide-react";
+import { Award, Check, ExternalLink, GraduationCap, Sparkles } from "lucide-react";
 
 import {
   about,
@@ -117,27 +117,8 @@ export function Projects() {
         {projects.map((project) => (
           <article
             key={project.name}
-            className={`${card} grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:p-8`}
+            className={`${card} lg:p-8`}
           >
-            <div className="aspect-video overflow-hidden rounded-lg bg-muted">
-              {project.imageUrl ? (
-                <img
-                  src={project.imageUrl}
-                  alt={`Screenshot of ${project.name}`}
-                  loading="lazy"
-                  className="size-full object-cover"
-                />
-              ) : (
-                <div
-                  role="img"
-                  aria-label="Project screenshot placeholder"
-                  className="flex size-full flex-col items-center justify-center gap-2 border border-dashed border-border font-mono text-xs uppercase tracking-widest text-muted-foreground"
-                >
-                  <ImageIcon className="size-6" />
-                  Project screenshot
-                </div>
-              )}
-            </div>
             <div className="min-w-0">
               <p className="inline-flex items-center gap-2 rounded-full border border-border px-3 py-1 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
                 <span className="size-1.5 rounded-full bg-online" aria-hidden />
@@ -184,7 +165,7 @@ export function Certifications() {
                   src={cert.thumbnailUrl}
                   alt={`${cert.title} certificate`}
                   loading="lazy"
-                  className="size-full object-cover"
+                  className="size-full object-cover object-top"
                 />
               ) : (
                 <div

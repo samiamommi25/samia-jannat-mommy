@@ -1,4 +1,7 @@
 // All portfolio content lives here. Edit this file to update the site.
+import pythonCertificateFile from "@/assets/python-certificate.pdf.asset.json";
+import pythonCertificatePreview from "@/assets/python-certificate-preview.jpg.asset.json";
+import profilePhoto from "@/assets/samia-profile.jpg.asset.json";
 
 export const profile = {
   firstName: "Samia Jannat",
@@ -18,7 +21,7 @@ export const profile = {
   intro:
     "Hello! I'm Samia Jannat Mommy, a Computer Science and Engineering student at Independent University, Bangladesh. I am passionate about Artificial Intelligence and its real-world applications. I enjoy exploring programming and software development while working toward my dream of becoming an AI Engineer.",
   /** Set to an image URL to replace the photo placeholder. */
-  photoUrl: null as string | null,
+  photoUrl: profilePhoto.url as string | null,
   heroTags: ["Python", "Java", "JavaFX", "OOP"],
   stats: [
     { value: "3.55", label: "CGPA out of 4.00" },
@@ -75,8 +78,6 @@ export type Project = {
   description: string;
   technologies: string[];
   features: string[];
-  /** Set to a screenshot URL to replace the image placeholder. */
-  imageUrl: string | null;
 };
 
 export const projects: Project[] = [
@@ -93,7 +94,6 @@ export const projects: Project[] = [
       "Route management",
       "Booking records management",
     ],
-    imageUrl: null,
   },
 ];
 
@@ -110,7 +110,13 @@ export type Certificate = {
 
 // To add a certificate, add one more entry to this list.
 export const certificates: Certificate[] = [
-  { title: "Python Programming", issuer: "Coursera" },
+  {
+    title: "Programming for Everybody (Getting Started with Python)",
+    issuer: "University of Michigan · Coursera",
+    issueDate: "June 21, 2025",
+    thumbnailUrl: pythonCertificatePreview.url,
+    fileUrl: pythonCertificateFile.url,
+  },
 ];
 
 export const goals = {

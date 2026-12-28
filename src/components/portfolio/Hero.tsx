@@ -51,7 +51,9 @@ export function Hero() {
               <img
                 src={profile.photoUrl}
                 alt={`Portrait of ${profile.fullName}`}
-                className="size-full object-cover"
+                className="size-full object-cover object-top"
+                width={520}
+                height={800}
                 fetchPriority="high"
               />
             ) : (
