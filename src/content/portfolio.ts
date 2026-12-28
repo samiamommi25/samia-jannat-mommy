@@ -1,5 +1,4 @@
 // All portfolio content lives here. Edit this file to update the site.
-import pythonCertificateFile from "@/assets/python-certificate.pdf.asset.json";
 import pythonCertificatePreview from "@/assets/python-certificate-preview.jpg.asset.json";
 import profilePhoto from "@/assets/samia-profile.jpg.asset.json";
 
@@ -115,7 +114,7 @@ export const certificates: Certificate[] = [
     issuer: "University of Michigan · Coursera",
     issueDate: "June 21, 2025",
     thumbnailUrl: pythonCertificatePreview.url,
-    fileUrl: pythonCertificateFile.url,
+    fileUrl: "https://coursera.org/share/3ee21b875fbee1d76508efaaa24a8a4c",
   },
 ];
 
