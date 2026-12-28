@@ -8,8 +8,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { profile } from "@/content/portfolio";
-import { contactSchema } from "@/lib/contact-schema";
+import { contactSchema, type ContactInput } from "@/lib/contact-schema";
 import { sendContactMessage } from "@/lib/contact.functions";
+import { sendViaEmailJs } from "@/lib/emailjs";
 
 import { Section } from "./Sections";
 
@@ -23,7 +24,18 @@ export function Contact() {
   const send = useServerFn(sendContactMessage);
 
   const mutation = useMutation({
-    mutationFn: send,
+    mutationFn: async (input: { data: ContactInput }) => {
+      // Saved first, so the message is kept even if the email cannot be sent.
+      const result = await send(input);
+      if (result.ok && !input.data.trap) {
+        try {
+          await sendViaEmailJs(input.data);
+        } catch (err) {
+          console.error(err);
+        }
+      }
+      return result;
+    },
     onSuccess: (result) => {
       if (result.ok) {
         setSent(true);

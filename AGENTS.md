@@ -32,4 +32,4 @@ use the editor.
 ## Project rules
 
 - All portfolio text and lists live in `src/content/portfolio.ts`; components only render it. Why: the owner updates content in one place.
-- The contact form saves through the server function in `src/lib/contact.functions.ts` (validation in `src/lib/contact-schema.ts`), then notifies the owner. Why: no message is lost if email fails.
+- The contact form saves through the server function in `src/lib/contact.functions.ts` (validation in `src/lib/contact-schema.ts`), then notifies the owner, and the browser then sends it through EmailJS (`src/lib/emailjs.ts`). Why: no message is lost if email fails.
