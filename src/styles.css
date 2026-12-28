@@ -184,10 +184,16 @@
   transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-.nav-link:hover .nav-letter,
 .nav-link:focus-visible .nav-letter,
 .nav-link:active .nav-letter {
   transform: translateY(-3px);
+}
+
+/* Only where a real pointer hovers, so a tapped item does not stay lifted on phones. */
+@media (hover: hover) {
+  .nav-link:hover .nav-letter {
+    transform: translateY(-3px);
+  }
 }
 
 /* Menu: one underline that slides beneath the highlighted item. */
