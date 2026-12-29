@@ -74,6 +74,7 @@
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sage-soft: var(--sage-soft);
   --color-online: var(--online);
+  --color-glow: var(--glow);
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
   --font-serif: "Instrument Serif", Georgia, serif;
@@ -120,9 +121,14 @@
   --online: oklch(0.72 0.19 150);
   --glow: oklch(0.32 0.07 162);
   --gradient-page:
-    radial-gradient(70rem 46rem at 38% 34rem, color-mix(in oklab, var(--glow) 75%, transparent), transparent 70%),
+    radial-gradient(
+      70rem 46rem at 38% 34rem,
+      color-mix(in oklab, var(--glow) 75%, transparent),
+      transparent 70%
+    ),
     radial-gradient(40rem 30rem at 95% 0%, oklch(0.24 0.03 80 / 45%), transparent 70%);
   --shadow-frame: 0 30px 80px -30px oklch(0 0 0 / 70%);
+  --shadow-cta: 0 12px 30px -12px color-mix(in oklab, var(--primary) 55%, transparent);
 }
 
 @layer base {
@@ -178,10 +184,15 @@
   box-shadow: var(--shadow-frame);
 }
 
+@utility shadow-cta {
+  box-shadow: var(--shadow-cta);
+}
+
 /* Menu: letters lift one after another on hover, focus or tap. */
 .nav-letter {
   display: inline-block;
-  transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
 }
 
 .nav-link:focus-visible .nav-letter,
@@ -196,19 +207,29 @@
   }
 }
 
-/* Menu: one underline that slides beneath the highlighted item. */
+/* Menu: one soft pill with an underline that slides to the highlighted item. */
 .nav-underline {
   position: absolute;
   top: 0;
   left: 0;
-  height: 1px;
-  border-radius: 1px;
-  background-color: var(--color-primary);
+  border-radius: 0.375rem;
+  background-color: color-mix(in oklab, var(--color-primary) 12%, transparent);
   pointer-events: none;
   transition:
-    transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1),
-    width 0.5s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.55s cubic-bezier(0.22, 1, 0.36, 1),
     opacity 0.3s ease;
+}
+
+.nav-underline::after {
+  content: "";
+  position: absolute;
+  left: 0.5rem;
+  right: 0.5rem;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px;
+  background-color: var(--color-primary);
 }
 
 /* Sections: heading and content fade up as the section scrolls into view. */
@@ -228,6 +249,10 @@
   .nav-underline,
   .reveal-item {
     transition: none;
+  }
+
+  .nav-letter {
+    will-change: auto;
   }
 
   .nav-link:hover .nav-letter,

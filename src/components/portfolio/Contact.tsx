@@ -19,7 +19,7 @@ const empty = { name: "", email: "", subject: "", message: "", trap: "" };
 
 export function Contact() {
   const [values, setValues] = useState(empty);
-  const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
+  const [errors, setErrors] = useState<Partial<Record<Field, string | undefined>>>({});
   const [sent, setSent] = useState(false);
   const send = useServerFn(sendContactMessage);
 
@@ -59,6 +59,8 @@ export function Contact() {
         if (!next[key]) next[key] = issue.message;
       }
       setErrors(next);
+      const first = (["name", "email", "subject", "message"] as const).find((k) => next[k]);
+      if (first) document.getElementById(`contact-${first}`)?.focus();
       return;
     }
     setErrors({});
@@ -72,14 +74,26 @@ export function Contact() {
     value: values[name],
     "aria-invalid": errors[name] ? true : undefined,
     "aria-describedby": errors[name] ? `contact-${name}-error` : undefined,
-    onChange: (e: { target: { value: string } }) =>
-      setValues((v) => ({ ...v, [name]: e.target.value })),
+    required: true,
+    onChange: (e: { target: { value: string } }) => {
+      setValues((v) => ({ ...v, [name]: e.target.value }));
+      // An error clears as soon as the visitor starts correcting the field.
+      if (errors[name]) setErrors((prev) => ({ ...prev, [name]: undefined }));
+    },
+    onBlur: () => {
+      if (!values[name].trim()) return; // untouched fields are checked on send
+      const result = contactSchema.shape[name].safeParse(values[name]);
+      setErrors((prev) => ({
+        ...prev,
+        [name]: result.success ? undefined : result.error.issues[0]?.message,
+      }));
+    },
     className: "bg-background/60",
   });
 
   const error = (name: Field) =>
     errors[name] ? (
-      <p id={`contact-${name}-error`} className="text-sm text-destructive">
+      <p id={`contact-${name}-error`} role="alert" className="text-sm text-destructive">
         {errors[name]}
       </p>
     ) : null;
@@ -104,7 +118,7 @@ export function Contact() {
           {details.map(({ icon: Icon, label, value, href }) => (
             <li
               key={label}
-              className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 rounded-xl border border-border bg-card/60 p-4"
+              className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 rounded-xl border border-border bg-card/60 p-4 transition-colors duration-300 hover:border-primary/25"
             >
               <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-accent text-primary">
                 <Icon className="size-5" />
@@ -119,12 +133,12 @@ export function Contact() {
                     {...(href.startsWith("http")
                       ? { target: "_blank", rel: "noopener noreferrer" }
                       : {})}
-                    className="block truncate font-medium transition-colors hover:text-primary"
+                    className="block font-medium [overflow-wrap:anywhere] transition-colors hover:text-primary"
                   >
                     {value}
                   </a>
                 ) : (
-                  <p className="truncate font-medium">{value}</p>
+                  <p className="font-medium [overflow-wrap:anywhere]">{value}</p>
                 )}
               </div>
             </li>
@@ -134,29 +148,34 @@ export function Contact() {
         <form
           onSubmit={onSubmit}
           noValidate
-          className="grid gap-5 rounded-xl border border-border bg-card/60 p-6 lg:p-8"
+          className="grid gap-5 rounded-xl border border-border bg-card/60 p-5 sm:p-6 lg:p-8"
         >
           <div className="grid gap-5 sm:grid-cols-2">
-            <div className="grid gap-2">
+            <div className="grid content-start gap-2">
               <Label htmlFor="contact-name">Name</Label>
               <Input {...field("name")} autoComplete="name" maxLength={100} />
               {error("name")}
             </div>
-            <div className="grid gap-2">
+            <div className="grid content-start gap-2">
               <Label htmlFor="contact-email">Email</Label>
               <Input {...field("email")} type="email" autoComplete="email" maxLength={255} />
               {error("email")}
             </div>
           </div>
-          <div className="grid gap-2">
+          <div className="grid content-start gap-2">
             <Label htmlFor="contact-subject">Subject</Label>
             <Input {...field("subject")} maxLength={150} />
             {error("subject")}
           </div>
-          <div className="grid gap-2">
+          <div className="grid content-start gap-2">
             <Label htmlFor="contact-message">Message</Label>
             <Textarea {...field("message")} rows={6} maxLength={2000} />
-            {error("message")}
+            <div className="flex items-start justify-between gap-4">
+              <div className="min-w-0">{error("message")}</div>
+              <p className="shrink-0 font-mono text-xs text-muted-foreground">
+                {values.message.length}/2000
+              </p>
+            </div>
           </div>
           <div className="hidden" aria-hidden>
             <label htmlFor="contact-website">Website</label>
@@ -173,7 +192,7 @@ export function Contact() {
             <button
               type="submit"
               disabled={mutation.isPending}
-              className="inline-flex h-12 items-center rounded-md bg-primary px-6 text-[15px] font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex h-12 w-full items-center justify-center rounded-md bg-primary px-6 shadow-cta sm:w-auto text-[15px] font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {mutation.isPending ? "Sending…" : "Send Message"}
             </button>

@@ -2,7 +2,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { navLinks, profile } from "@/content/portfolio";
 
-type Indicator = { x: number; y: number; width: number };
+type Indicator = { x: number; y: number; width: number; height: number };
+
+/** How far the highlight extends past the text on each side. */
+const PILL_PAD = 8;
 
 /** How long a click keeps its item highlighted while the page glides to the section. */
 const CLICK_LOCK_MS = 1000;
@@ -50,9 +53,10 @@ export function SiteHeader() {
     const link = linkRefs.current.get(active);
     if (!link) return;
     setIndicator({
-      x: link.offsetLeft,
-      y: link.offsetTop + link.offsetHeight,
-      width: link.offsetWidth,
+      x: link.offsetLeft - PILL_PAD,
+      y: link.offsetTop,
+      width: link.offsetWidth + PILL_PAD * 2,
+      height: link.offsetHeight,
     });
   }, [active]);
 
@@ -75,7 +79,7 @@ export function SiteHeader() {
   return (
     <header ref={headerRef} className="sticky top-0 z-50 px-4 pt-4 sm:px-6">
       <div className="mx-auto max-w-6xl rounded-lg border border-border bg-background/90 backdrop-blur-md">
-        <div className="flex min-h-16 flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 py-3 sm:px-7">
+        <div className="flex min-h-16 flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 py-2.5 sm:px-7">
           <a
             href="#home"
             className="shrink-0 font-serif text-3xl leading-none tracking-tight text-foreground"
@@ -85,7 +89,7 @@ export function SiteHeader() {
           <nav aria-label="Main" className="min-w-0">
             <ul
               ref={listRef}
-              className="relative flex flex-wrap items-center gap-x-5 gap-y-1 font-mono text-[13px] text-muted-foreground xl:gap-x-7"
+              className="relative flex flex-wrap items-center gap-x-5 gap-y-1.5 font-mono text-[13px] text-muted-foreground xl:gap-x-7"
             >
               {navLinks.map((link) => {
                 const isActive = link.href === active;
@@ -99,8 +103,8 @@ export function SiteHeader() {
                       }}
                       aria-current={isActive ? "location" : undefined}
                       onClick={() => onNavClick(link.href)}
-                      className={`nav-link block py-1 transition-colors duration-300 hover:text-primary ${
-                        isActive ? "text-primary" : ""
+                      className={`nav-link relative z-10 block rounded-md py-1.5 transition-colors duration-300 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring ${
+                        isActive ? "font-medium text-primary" : ""
                       }`}
                     >
                       <span className="sr-only">{link.label}</span>
@@ -109,7 +113,7 @@ export function SiteHeader() {
                           <span
                             key={i}
                             className="nav-letter"
-                            style={{ transitionDelay: `${i * 24}ms` }}
+                            style={{ transitionDelay: `${i * 20}ms` }}
                           >
                             {letter}
                           </span>
@@ -128,6 +132,7 @@ export function SiteHeader() {
                     ? {
                         opacity: 1,
                         width: indicator.width,
+                        height: indicator.height,
                         transform: `translate(${indicator.x}px, ${indicator.y}px)`,
                       }
                     : { opacity: 0 }
